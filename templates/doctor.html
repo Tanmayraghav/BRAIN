@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Doctor Portal - TumorTrace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="/">⬅ Back to Home</a>
+            {% if session.get('doctor_logged_in') %}
+            <a href="/logout" class="btn-sm btn-logout">Logout</a>
+            {% endif %}
+        </nav>
+
+        <h1>🩺 Doctor Portal</h1>
+        
+        {% if error %} <p class="msg error">{{ error }}</p> {% endif %}
+
+        {% if not session.get('doctor_logged_in') %}
+        <div class="card login-card-centered">
+            <h2>Doctor Login</h2>
+            <p>Use default credentials: <b>doctor / 1234</b></p>
+            <form action="/doctor" method="POST">
+                <input type="hidden" name="action" value="login">
+                <label>Username:</label>
+                <input type="text" name="username" required>
+                <label>Password:</label>
+                <input type="password" name="password" required>
+                <button type="submit" class="btn btn-secondary">Login</button>
+            </form>
+        </div>
+        
+        {% else %}
+        
+        <div class="card">
+            <h2>Welcome, Doctor! 🟢</h2>
+            {% if msg %} <p class="msg success">{{ msg }}</p> {% endif %}
+            <form action="/doctor" method="POST" class="search-form">
+                <input type="hidden" name="action" value="search">
+                <label>Enter Patient ID to Search:</label>
+                <input type="text" name="search_id" placeholder="e.g. PT-1234" required>
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+            <hr>
+            <h3>Model Management</h3>
+            <p>Upload new labeled dataset to system folders, then click below to update ML weights:</p>
+            <form action="/retrain" method="POST">
+                <button type="submit" class="btn btn-primary" onclick="return confirm('Start heavy retraining process?')">Initiate Simple Retraining</button>
+            </form>
+        </div>
+
+        <!-- Search Results -->
+        {% if reports != [] %}
+        <div class="card mt-4">
+            <h3>Search Results</h3>
+            <table class="report-table">
+                <tr>
+                    <th>Report ID</th>
+                    <th>Patient ID</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                {% for r in reports %}
+                <tr>
+                    <td>#{{ r[0] }}</td>
+                    <td>{{ r[1] }}</td>
+                    <td><b>{{ r[3] }}</b></td>
+                    <td>{{ r[4] }}%</td>
+                    <td>
+                        {% if r|length > 7 %}
+                            <b style="color: {% if r[7] == 'Approved' %}green{% elif r[7] == 'Rejected' %}red{% else %}orange{% endif %};">{{ r[7] }}</b>
+                        {% else %}
+                            <b style="color: orange;">Pending</b>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a class="btn-sm btn-primary" href="/result/{{ r[0] }}" style="display:inline-block; margin-bottom:5px;">View Report</a>
+                        <br>
+                        <form action="/doctor" method="POST" style="display:inline;">
+                            <input type="hidden" name="action" value="update_status">
+                            <input type="hidden" name="report_id" value="{{ r[0] }}">
+                            <input type="hidden" name="status" value="Approved">
+                            <button type="submit" class="btn-sm btn-secondary" style="margin-top:2px;">Approve</button>
+                        </form>
+                        <form action="/doctor" method="POST" style="display:inline;">
+                            <input type="hidden" name="action" value="update_status">
+                            <input type="hidden" name="report_id" value="{{ r[0] }}">
+                            <input type="hidden" name="status" value="Rejected">
+                            <button type="submit" class="btn-sm" style="background-color:#dc3545; color:white; border:none; margin-top:2px;">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% elif request.method == 'POST' and reports == [] %}
+        <div class="card mt-4 text-center">
+            <p>No records found for that Patient ID.</p>
+        </div>
+        {% endif %}
+        
+        {% endif %}
+    </div>
+</body>
+</html>

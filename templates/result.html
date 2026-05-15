@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Report #{{ report[0] }} - TumorTrace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="javascript:history.back()">⬅ Back</a>
+            <a href="/" class="float-right">Home</a>
+        </nav>
+
+        <div class="card mt-4 result-card">
+            <h1>📄 Analysis Report #{{ report[0] }}</h1>
+            <hr>
+            <div class="report-details">
+                <p><b>Patient ID:</b> {{ report[1] }}</p>
+                
+                <!-- Display ML Result -->
+                <h2>Result: 
+                    {% if "No" in report[3] %}
+                        <span style="color: green;">{{ report[3] }}</span>
+                    {% else %}
+                        <span style="color: red;">{{ report[3] }}</span>
+                    {% endif %}
+                </h2>
+                <h3>Confidence: {{ report[4] }}%</h3>
+                <h3>Doctor Status: 
+                    {% if report|length > 7 %}
+                        <span style="color: {% if report[7] == 'Approved' %}green{% elif report[7] == 'Rejected' %}red{% else %}orange{% endif %};">{{ report[7] }}</span>
+                    {% else %}
+                        <span style="color: orange;">Pending</span>
+                    {% endif %}
+                </h3>
+            </div>
+
+            <!-- Download Links -->
+            <div class="download-section mt-4">
+                <p>Download your system-generated reports below:</p>
+                <a href="/download/{{ report[5] }}" class="btn btn-secondary">⬇️ Download PDF Report</a>
+                <br><br>
+                <p><b>Report QR Code:</b></p>
+                <img src="/download/{{ report[6] }}" alt="QR Code" width="150" class="qr-img">
+            </div>
+        </div>
+    </div>
+</body>
+</html>

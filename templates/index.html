@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TumorTrace - Home</title>
+    <!-- Link to our simple CSS file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container text-center">
+        <h1>🏥 Welcome to TumorTrace</h1>
+        <p>An AI-Powered MRI Brain Tumor Detection System</p>
+        
+        <div class="login-options">
+            <div class="card">
+                <h2>For Patients</h2>
+                <p>Register, Upload MRI, and Get AI Report.</p>
+                <a href="/patient" class="btn btn-primary">Patient Portal</a>
+            </div>
+            
+            <div class="card">
+                <h2>For Doctors</h2>
+                <p>Search and View Patient Reports securely.</p>
+                <a href="/doctor" class="btn btn-secondary">Doctor Portal</a>
+            </div>
+        </div>
+
+        <div class="login-options" style="margin-top: 20px;">
+            <div class="card" style="background:#e8f4fa;">
+                <h2>⚙️ Admin: Auto Train</h2>
+                <p>Upload new dataset images and Retrain the CNN Model easily.</p>
+                <a href="/auto-train" class="btn btn-primary" style="background:#17a2b8;">Manage Model</a>
+            </div>
+            
+            <div class="card" style="background:#fff3cd;">
+                <h2>📖 Project Viva Guide</h2>
+                <p>View simple explanations of algorithms, tech stack, and workflow.</p>
+                <a href="/project-info" class="btn btn-secondary" style="background:#ffc107; color:#333;">Read Explainer</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Patient Portal - TumorTrace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation bar -->
+        <nav class="navbar">
+            <a href="/">⬅ Back to Home</a>
+            {% if session.get('patient_id') %}
+            <a href="/logout" class="btn-sm btn-logout">Logout</a>
+            {% endif %}
+        </nav>
+
+        <h1>🧑‍⚕️ Patient Portal</h1>
+
+        <!-- Alert messages -->
+        {% if msg %} <p class="msg success">{{ msg }}</p> {% endif %}
+        {% if error %} <p class="msg error">{{ error }}</p> {% endif %}
+
+        {% if not session.get('patient_id') %}
+        <!-- If Not Logged In, show Login and Register forms side-by-side -->
+        <div class="split-forms">
+            <div class="card">
+                <h2>Login</h2>
+                <form action="/patient" method="POST">
+                    <input type="hidden" name="action" value="login">
+                    <label>Patient ID:</label>
+                    <input type="text" name="patient_id" placeholder="e.g. PT-1234" required>
+                    <label>Password:</label>
+                    <input type="password" name="password" required>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>New? Register Here</h2>
+                <form action="/patient" method="POST">
+                    <input type="hidden" name="action" value="register">
+                    <label>Full Name:</label>
+                    <input type="text" name="name" required>
+                    <label>Password:</label>
+                    <input type="password" name="password" required>
+                    <button type="submit" class="btn btn-secondary">Register</button>
+                </form>
+            </div>
+        </div>
+        
+        {% else %}
+        <!-- Dashboard if Logged In -->
+        <div class="card">
+            <h2>Welcome, {{ session.get('name') }}! 🟢</h2>
+            <p>Your Patient ID is: <strong>{{ session.get('patient_id') }}</strong></p>
+            <hr>
+            
+            <h3>Upload New MRI Scan</h3>
+            <form action="/patient" method="POST" enctype="multipart/form-data" class="upload-form">
+                <input type="hidden" name="action" value="upload">
+                <input type="file" name="file" accept="image/*" required>
+                <button type="submit" class="btn btn-primary">Analyze with ML Model</button>
+            </form>
+        </div>
+        
+        <!-- Table displaying past analysis -->
+        <div class="card mt-4">
+            <h3>Your Past Reports</h3>
+            <table class="report-table">
+                <tr>
+                    <th>Report ID</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>Doctor Status</th>
+                    <th>Action</th>
+                </tr>
+                {% for r in reports %}
+                <tr>
+                    <td>#{{ r[0] }}</td>
+                    <td><b>{{ r[1] }}</b></td>
+                    <td>{{ r[2] }}%</td>
+                    <td>
+                        {% if r|length > 4 %}
+                            <b style="color: {% if r[4] == 'Approved' %}green{% elif r[4] == 'Rejected' %}red{% else %}orange{% endif %};">{{ r[4] }}</b>
+                        {% else %}
+                            <b style="color: orange;">Pending</b>
+                        {% endif %}
+                    </td>
+                    <td><a class="btn-sm btn-primary" href="/result/{{ r[0] }}">View Report</a></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No reports yet. Upload an MRI to get started!</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

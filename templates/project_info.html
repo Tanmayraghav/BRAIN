@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Explainer - TumorTrace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container" style="max-width: 800px;">
+        <nav class="navbar">
+            <a href="/">⬅ Back to Home</a>
+        </nav>
+
+        <div class="card">
+            <h1 style="color: #007bff; text-align:center;">📖 Project Info: TumorTrace</h1>
+            <p style="text-align:center; font-style: italic;">A Simple Guide for B.Tech Project Viva</p>
+            <hr>
+
+            <h3>1. Project Name</h3>
+            <p><strong>TumorTrace</strong> - MRI Brain Tumor Detection System.</p>
+
+            <h3>2. Problem Statement</h3>
+            <p>To detect and classify specific types of brain tumors (Glioma, Meningioma, Pituitary) from patient MRI scans quickly and efficiently using Deep Learning.</p>
+
+            <h3>3. Where Machine Learning is Used</h3>
+            <ul>
+                <li><strong>Image Preprocessing:</strong> Resizing images to 224x224 and normalizing pixels between 0 and 1.</li>
+                <li><strong>CNN Model Training:</strong> Learning the visual patterns of tumors from labeled datasets.</li>
+                <li><strong>Prediction:</strong> Giving an uploaded unseen image to the neural network to guess the category.</li>
+                <li><strong>Confidence Scoring:</strong> Calculating the probability percentage of the prediction.</li>
+            </ul>
+
+            <h3>4. Core Algorithm Used</h3>
+            <p><strong>MobileNetV2 (Convolutional Neural Network - CNN)</strong>. We use Transfer Learning, freezing the base layers and adding our own dense classification layer at the top.</p>
+
+            <h3>5. Python Libraries Used</h3>
+            <ul>
+                <li><code>Flask:</code> For creating the local web server and routing pages.</li>
+                <li><code>TensorFlow / Keras:</code> The core ML engine for building and running the neural network.</li>
+                <li><code>SQLite:</code> A lightweight, file-based database for strictly storing patient login and report history.</li>
+                <li><code>ReportLab:</code> For dynamically drawing and generating downloadable PDF medical reports.</li>
+                <li><code>qrcode:</code> For creating scannable QR codes representing report summaries.</li>
+            </ul>
+
+            <h3>6. Simple System Workflow</h3>
+            <div style="background: #e9ecef; padding:15px; border-radius:5px; font-family:monospace; margin-bottom:15px;">
+                Upload MRI ➔ Preprocess (Resize/Normalize) ➔ Model Predicts (Softmax) ➔ Output Class & Confidence ➔ Generate PDF/QR ➔ Save to DB
+            </div>
+
+            <h3>7. Future Scope</h3>
+            <ul>
+                <li>Deploying the project continuously to a live Cloud Server (AWS/GCP).</li>
+                <li>Training on a massive 10,000+ image dataset for clinical-grade accuracy.</li>
+                <li>Adding secure doctor integrations for verifiable human-in-the-loop diagnoses.</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

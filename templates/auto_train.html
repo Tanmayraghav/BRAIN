@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Auto Train Model - TumorTrace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        #loading-screen {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .loader {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #007bff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="/">⬅ Back to Home</a>
+        </nav>
+
+        <h1>⚙️ Auto Train AI Model</h1>
+        {% if msg %} <p class="msg success">{{ msg }}</p> {% endif %}
+        {% if error %} <p class="msg error">{{ error }}</p> {% endif %}
+
+        <div class="card">
+            <h3>1. Upload Labeled Images</h3>
+            <p>Select the tumor type and upload new MRI images to improve the model.</p>
+            <form action="/auto-train" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="action" value="upload_images">
+                <label>Select Tumor Type:</label>
+                <select name="tumor_type" required style="padding: 10px; width:100%; margin-top:5px; margin-bottom: 15px; border:1px solid #ccc; border-radius:4px;">
+                    <option value="glioma">Glioma Tumor</option>
+                    <option value="meningioma">Meningioma Tumor</option>
+                    <option value="pituitary">Pituitary Tumor</option>
+                    <option value="no_tumor">No Tumor</option>
+                </select>
+                <input type="file" name="files" accept="image/*" multiple required style="margin-bottom: 15px;">
+                <button type="submit" class="btn btn-secondary">Upload Images</button>
+            </form>
+            <br>
+            <p><b>Current Dataset Status:</b></p>
+            <ul>
+                <li>Glioma: {{ counts.get('glioma', 0) }} images</li>
+                <li>Meningioma: {{ counts.get('meningioma', 0) }} images</li>
+                <li>Pituitary: {{ counts.get('pituitary', 0) }} images</li>
+                <li>No Tumor: {{ counts.get('no_tumor', 0) }} images</li>
+            </ul>
+        </div>
+
+        <div class="card" id="train-card">
+            <h3>2. Start Training</h3>
+            <p>Once you have uploaded enough images, click below to retrain the CNN model using Transfer Learning.</p>
+            <form action="/auto-train" method="POST" onsubmit="showLoading()">
+                <input type="hidden" name="action" value="start_training">
+                <button type="submit" class="btn btn-primary" style="width:100%; font-size:18px;">🚀 Start Training</button>
+            </form>
+            
+            <div id="loading-screen">
+                <div class="loader"></div>
+                <h3 style="color:#007bff; margin-top:10px;">Training model...</h3>
+                <p>Please wait. The AI is learning from the new images.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showLoading() {
+            document.getElementById('loading-screen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
