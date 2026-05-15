@@ -1,84 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Auto Train Model - TumorTrace</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Auto Train - TumorTrace</title>
+    <link rel="stylesheet" href="/static/style.css">
     <style>
-        #loading-screen {
-            display: none;
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f8ff;
             text-align: center;
+            padding: 40px;
+        }
+        .box {
+            background: white;
+            width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px #ccc;
+        }
+        select, input, button {
+            padding: 10px;
+            margin: 10px;
+            width: 80%;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .success { color: green; }
+        .error { color: red; }
+        .loader {
+            display: none;
             margin-top: 20px;
         }
-        .loader {
-            border: 8px solid #f3f3f3;
-            border-top: 8px solid #007bff;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto;
+        .bar {
+            height: 10px;
+            background: #2563eb;
+            width: 0%;
+            animation: load 3s infinite;
+            border-radius: 10px;
         }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        @keyframes load {
+            0% { width: 0%; }
+            50% { width: 80%; }
+            100% { width: 100%; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <nav class="navbar">
-            <a href="/">⬅ Back to Home</a>
-        </nav>
+    <div class="box">
+        <h1>Auto Train Model</h1>
+        <p>Upload labeled MRI images and retrain the model.</p>
 
-        <h1>⚙️ Auto Train AI Model</h1>
-        {% if msg %} <p class="msg success">{{ msg }}</p> {% endif %}
-        {% if error %} <p class="msg error">{{ error }}</p> {% endif %}
+        {% if msg %}
+            <h3 class="success">{{ msg }}</h3>
+        {% endif %}
 
-        <div class="card">
-            <h3>1. Upload Labeled Images</h3>
-            <p>Select the tumor type and upload new MRI images to improve the model.</p>
-            <form action="/auto-train" method="POST" enctype="multipart/form-data">
-                <input type="hidden" name="action" value="upload_images">
-                <label>Select Tumor Type:</label>
-                <select name="tumor_type" required style="padding: 10px; width:100%; margin-top:5px; margin-bottom: 15px; border:1px solid #ccc; border-radius:4px;">
-                    <option value="glioma">Glioma Tumor</option>
-                    <option value="meningioma">Meningioma Tumor</option>
-                    <option value="pituitary">Pituitary Tumor</option>
-                    <option value="no_tumor">No Tumor</option>
-                </select>
-                <input type="file" name="files" accept="image/*" multiple required style="margin-bottom: 15px;">
-                <button type="submit" class="btn btn-secondary">Upload Images</button>
-            </form>
-            <br>
-            <p><b>Current Dataset Status:</b></p>
-            <ul>
-                <li>Glioma: {{ counts.get('glioma', 0) }} images</li>
-                <li>Meningioma: {{ counts.get('meningioma', 0) }} images</li>
-                <li>Pituitary: {{ counts.get('pituitary', 0) }} images</li>
-                <li>No Tumor: {{ counts.get('no_tumor', 0) }} images</li>
-            </ul>
-        </div>
+        {% if error %}
+            <h3 class="error">{{ error }}</h3>
+        {% endif %}
 
-        <div class="card" id="train-card">
-            <h3>2. Start Training</h3>
-            <p>Once you have uploaded enough images, click below to retrain the CNN model using Transfer Learning.</p>
-            <form action="/auto-train" method="POST" onsubmit="showLoading()">
-                <input type="hidden" name="action" value="start_training">
-                <button type="submit" class="btn btn-primary" style="width:100%; font-size:18px;">🚀 Start Training</button>
-            </form>
-            
-            <div id="loading-screen">
-                <div class="loader"></div>
-                <h3 style="color:#007bff; margin-top:10px;">Training model...</h3>
-                <p>Please wait. The AI is learning from the new images.</p>
+        <h3>Dataset Images</h3>
+        <ul style="text-align:left;">
+            <li>Glioma: {{ counts.get('glioma', 0) }} images</li>
+            <li>Meningioma: {{ counts.get('meningioma', 0) }} images</li>
+            <li>Pituitary: {{ counts.get('pituitary', 0) }} images</li>
+            <li>No Tumor: {{ counts.get('no_tumor', 0) }} images</li>
+        </ul>
+
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="upload_images">
+
+            <select name="tumor_type" required>
+                <option value="glioma">Glioma Tumor</option>
+                <option value="meningioma">Meningioma Tumor</option>
+                <option value="pituitary">Pituitary Tumor</option>
+                <option value="no_tumor">No Tumor</option>
+            </select>
+
+            <input type="file" name="files" multiple required>
+            <button type="submit">Upload Images</button>
+        </form>
+
+        <form method="POST" onsubmit="showTraining()">
+            <input type="hidden" name="action" value="start_training">
+            <button type="submit">Start Training</button>
+        </form>
+
+        <div class="loader" id="loader">
+            <h3>Training model... Please wait</h3>
+            <div style="background:#ddd; border-radius:10px;">
+                <div class="bar"></div>
             </div>
         </div>
+
+        <br>
+        <a href="/">Back to Home</a>
     </div>
 
     <script>
-        function showLoading() {
-            document.getElementById('loading-screen').style.display = 'block';
+        function showTraining() {
+            document.getElementById("loader").style.display = "block";
         }
     </script>
 </body>

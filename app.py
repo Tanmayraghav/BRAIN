@@ -270,6 +270,12 @@ def logout():
 # 6. Auto Train Route (Upload images & Train)
 @app.route('/auto-train', methods=['GET', 'POST'])
 def auto_train():
+    dataset_counts = {
+        "glioma": len(os.listdir("dataset/glioma")) if os.path.exists("dataset/glioma") else 0,
+        "meningioma": len(os.listdir("dataset/meningioma")) if os.path.exists("dataset/meningioma") else 0,
+        "pituitary": len(os.listdir("dataset/pituitary")) if os.path.exists("dataset/pituitary") else 0,
+        "no_tumor": len(os.listdir("dataset/no_tumor")) if os.path.exists("dataset/no_tumor") else 0
+    }
     if request.method == 'POST':
         action = request.form.get('action')
         
@@ -277,6 +283,7 @@ def auto_train():
         if action == 'upload_images':
             tumor_type = request.form.get('tumor_type')
             files = request.files.getlist('files')
+            os.makedirs(os.path.join('dataset', tumor_type), exist_ok=True)
             count = 0
             for file in files:
                 if file and file.filename != '':
@@ -284,16 +291,16 @@ def auto_train():
                     save_path = os.path.join('dataset', tumor_type, filename)
                     file.save(save_path)
                     count += 1
-            return render_template('auto_train.html', msg=f"Successfully uploaded {count} images to {tumor_type}/ folder!")
+            return render_template('auto_train.html', counts=dataset_counts, msg=f"Successfully uploaded {count} images to {tumor_type}/ folder!")
             
         # Start training process
         elif action == 'start_training':
             try:
                 from model.train_model import train_dummy_model
                 train_dummy_model()
-                return render_template('auto_train.html', msg="Model trained successfully! Saved as saved_model_v2.h5.")
+                return render_template('auto_train.html', counts=dataset_counts, msg="Model trained successfully! Saved as saved_model_v2.h5.")
             except Exception as e:
-                return render_template('auto_train.html', error=f"Training Error: {str(e)}")
+                return render_template('auto_train.html', counts=dataset_counts, error=f"Training Error: {str(e)}")
 
     # Simple dictionary to show how many images are in each folder
     dataset_counts = {}
